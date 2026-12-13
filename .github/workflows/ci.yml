@@ -30,7 +30,7 @@ jobs:
           cache: "pip"
 
       - name: Install pinned dependencies
-        run: pip install --no-cache-dir -r requirements-dev.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Verify runtime doctor checks
         run: python -m qvideo doctor

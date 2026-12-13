@@ -36,7 +36,7 @@ jobs:
           cache: "pip"
 
       - name: Install pinned Python dependencies
-        run: pip install --no-cache-dir -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Restore durable state branch (qvideo-state)
         run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"

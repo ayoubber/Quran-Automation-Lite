@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 128" width="1180" height="128" role="img" aria-label="6-Step No-Code Installation Flow">
+  <defs>
+    <marker id="sf-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .box { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.3; rx: 10; }
+      .box-end { fill: #F2F9F5; stroke: #86BFA3; stroke-width: 1.4; rx: 10; }
+      .num { fill: #0F5132; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; }
+      .t { fill: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; }
+      .s { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; }
+      .arr { stroke: #64748B; stroke-width: 1.6; fill: none; marker-end: url(#sf-l); }
+    </style>
+  </defs>
+  <rect x="0.75" y="0.75" width="1178.5" height="126.5" rx="14" fill="#FAFBF9" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <rect x="20" y="22" width="170" height="84" class="box"/>
+  <text x="34" y="44" class="num">STEP 01</text>
+  <text x="34" y="66" class="t">Connect to Buffer</text>
+  <text x="34" y="86" class="s">FB Page, IG Pro, TikTok</text>
+  <line x1="190" y1="64" x2="208" y2="64" class="arr"/>
+
+  <rect x="212" y="22" width="170" height="84" class="box"/>
+  <text x="226" y="44" class="num">STEP 02</text>
+  <text x="226" y="66" class="t">Use this template</text>
+  <text x="226" y="86" class="s">Create private repo</text>
+  <line x1="382" y1="64" x2="400" y2="64" class="arr"/>
+
+  <rect x="404" y="22" width="172" height="84" class="box"/>
+  <text x="418" y="44" class="num">STEP 03</text>
+  <text x="418" y="66" class="t">Add 1 Secret</text>
+  <text x="418" y="86" class="s">BUFFER_API_KEY</text>
+  <line x1="576" y1="64" x2="594" y2="64" class="arr"/>
+
+  <rect x="598" y="22" width="172" height="84" class="box"/>
+  <text x="612" y="44" class="num">STEP 04</text>
+  <text x="612" y="66" class="t">Run Setup</text>
+  <text x="612" y="86" class="s">Set times &amp; handle</text>
+  <line x1="770" y1="64" x2="788" y2="64" class="arr"/>
+
+  <rect x="792" y="22" width="172" height="84" class="box"/>
+  <text x="806" y="44" class="num">STEP 05</text>
+  <text x="806" y="66" class="t">Generate Preview</text>
+  <text x="806" y="86" class="s">Download real MP4</text>
+  <line x1="964" y1="64" x2="982" y2="64" class="arr"/>
+
+  <rect x="986" y="22" width="174" height="84" class="box-end"/>
+  <text x="1000" y="44" class="num">STEP 06</text>
+  <text x="1000" y="66" class="t">Activate Autopilot</text>
+  <text x="1000" y="86" class="s">Type ACTIVATE to start</text>
+</svg>

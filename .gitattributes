@@ -1,0 +1,6 @@
+# Preserve exact verified byte streams for SHA-256-checked Quran text, fonts, and datasets across Windows/Linux/macOS.
+assets/text/* -text
+assets/font/* binary
+data/* -text
+docs/assets/*.jpg binary
+docs/assets/*.png binary

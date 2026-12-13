@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Arabic Beginner Guide (الدليل العربي الشامل)
+    url: https://github.com/ayoubber/Quran-Automation-Lite/blob/main/docs/GUIDE_AR.md
+    about: Step-by-step Arabic installation and troubleshooting guide
+  - name: Security Policy
+    url: https://github.com/ayoubber/Quran-Automation-Lite/blob/main/SECURITY.md
+    about: Report a security vulnerability privately

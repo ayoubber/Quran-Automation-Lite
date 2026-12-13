@@ -1,0 +1,91 @@
+name: "04 — Daily Autopilot"
+
+on:
+  schedule:
+    # Runs twice daily (05:15 and 17:15 UTC) to keep Buffer queues smoothly replenished within Free-plan limits.
+    - cron: "15 5,17 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview what would be scheduled without uploading or creating posts in Buffer"
+        required: true
+        default: false
+        type: boolean
+      max_videos:
+        description: "Maximum videos to render and schedule in this single run (1 to 4)"
+        required: true
+        default: "3"
+        type: choice
+        options:
+          - "3"
+          - "4"
+          - "2"
+          - "1"
+
+concurrency:
+  group: qvideo-automation-lite-state
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Fontconfig
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fontconfig
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install pinned Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Restore durable state branch (qvideo-state)
+        run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"
+
+      - name: Restore disposable media cache (CC0 backgrounds)
+        uses: actions/cache@v4
+        with:
+          path: .qvideo-cache/nature
+          key: qvideo-nature-${{ runner.os }}-${{ hashFiles('data/nature-library.json') }}
+
+      - name: Run Daily Autopilot replenishment
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          INPUT_MAX_VIDEOS: ${{ inputs.max_videos || '3' }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
+          fi
+          python -m qvideo \
+            --state-dir "${RUNNER_TEMP}/qvideo-state" \
+            --cache-dir "${GITHUB_WORKSPACE}/.qvideo-cache" \
+            autopilot \
+            --max-videos "${INPUT_MAX_VIDEOS}" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Persist updated durable state to qvideo-state
+        if: always() && (github.event_name == 'schedule' || inputs.dry_run != true)
+        run: |
+          if [ -f "${RUNNER_TEMP}/qvideo-state/state.json" ]; then
+            python -m qvideo \
+              --state-dir "${RUNNER_TEMP}/qvideo-state" \
+              state-push \
+              --repo-dir "${GITHUB_WORKSPACE}" \
+              --message "chore(state): autopilot replenishment (${GITHUB_RUN_ID})"
+          fi

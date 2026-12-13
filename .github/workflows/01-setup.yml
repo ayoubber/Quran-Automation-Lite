@@ -1,0 +1,144 @@
+name: "01 — Setup & Health Check"
+
+on:
+  workflow_dispatch:
+    inputs:
+      handle:
+        description: "Account handle shown on video (optional, e.g. @my_quran_page)"
+        required: false
+        default: ""
+        type: string
+      timezone:
+        description: "Your IANA timezone (e.g. Africa/Algiers, Asia/Riyadh, Africa/Cairo, Europe/Paris, UTC)"
+        required: true
+        default: "Africa/Algiers"
+        type: string
+      videos_per_day:
+        description: "Number of Quran videos per day per platform (1 to 3)"
+        required: true
+        default: "3"
+        type: choice
+        options:
+          - "3"
+          - "2"
+          - "1"
+      posting_times:
+        description: "Daily posting times in 24h HH:MM separated by commas (must match or exceed videos_per_day)"
+        required: true
+        default: "09:00,17:00,21:00"
+        type: string
+      duration_profile:
+        description: "Target Quran recitation clip duration"
+        required: true
+        default: "15-20s"
+        type: choice
+        options:
+          - "15-20s"
+          - "10-15s"
+      enabled_platforms:
+        description: "Which Buffer-connected platforms to schedule automatically"
+        required: true
+        default: "facebook,instagram,tiktok"
+        type: choice
+        options:
+          - "facebook,instagram,tiktok"
+          - "facebook,instagram"
+          - "instagram,tiktok"
+          - "facebook,tiktok"
+          - "facebook"
+          - "instagram"
+          - "tiktok"
+      cta_text:
+        description: "Optional subtle Arabic call to action (leave empty for none, e.g. أعجبك المقطع؟ شاركه ليكون صدقة جارية)"
+        required: false
+        default: ""
+        type: string
+      facebook_channel:
+        description: "Optional Facebook channel selector (only required if multiple Facebook Pages exist in Buffer)"
+        required: false
+        default: ""
+        type: string
+      instagram_channel:
+        description: "Optional Instagram channel selector (only required if multiple Instagram accounts exist in Buffer)"
+        required: false
+        default: ""
+        type: string
+      tiktok_channel:
+        description: "Optional TikTok channel selector (only required if multiple TikTok accounts exist in Buffer)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: qvideo-automation-lite-state
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Fontconfig
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fontconfig
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install pinned Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Restore durable state branch (qvideo-state)
+        run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"
+
+      - name: Validate configuration and verify Buffer connection
+        id: run_setup
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          INPUT_HANDLE: ${{ inputs.handle }}
+          INPUT_TIMEZONE: ${{ inputs.timezone }}
+          INPUT_VIDEOS_PER_DAY: ${{ inputs.videos_per_day }}
+          INPUT_POSTING_TIMES: ${{ inputs.posting_times }}
+          INPUT_DURATION_PROFILE: ${{ inputs.duration_profile }}
+          INPUT_ENABLED_PLATFORMS: ${{ inputs.enabled_platforms }}
+          INPUT_CTA_TEXT: ${{ inputs.cta_text }}
+          INPUT_FB_CHANNEL: ${{ inputs.facebook_channel }}
+          INPUT_IG_CHANNEL: ${{ inputs.instagram_channel }}
+          INPUT_TT_CHANNEL: ${{ inputs.tiktok_channel }}
+        run: |
+          set -euo pipefail
+          python -m qvideo \
+            --state-dir "${RUNNER_TEMP}/qvideo-state" \
+            setup \
+            --handle "${INPUT_HANDLE}" \
+            --timezone "${INPUT_TIMEZONE}" \
+            --videos-per-day "${INPUT_VIDEOS_PER_DAY}" \
+            --posting-times "${INPUT_POSTING_TIMES}" \
+            --duration-profile "${INPUT_DURATION_PROFILE}" \
+            --enabled-platforms "${INPUT_ENABLED_PLATFORMS}" \
+            --cta-text "${INPUT_CTA_TEXT}" \
+            --facebook-channel "${INPUT_FB_CHANNEL}" \
+            --instagram-channel "${INPUT_IG_CHANNEL}" \
+            --tiktok-channel "${INPUT_TT_CHANNEL}"
+
+      - name: Save validated non-sensitive settings to qvideo-state
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/qvideo-state/config.json" ]; then
+            python -m qvideo \
+              --state-dir "${RUNNER_TEMP}/qvideo-state" \
+              state-push \
+              --repo-dir "${GITHUB_WORKSPACE}" \
+              --message "chore(state): update setup configuration"
+          fi

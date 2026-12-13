@@ -1,0 +1,63 @@
+name: "05 — Pause / Resume"
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Choose whether to pause, resume, or completely disable automatic scheduling"
+        required: true
+        default: "pause"
+        type: choice
+        options:
+          - "pause"
+          - "resume"
+          - "disable"
+
+concurrency:
+  group: qvideo-automation-lite-state
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pause-resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install pinned Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Restore durable state branch (qvideo-state)
+        run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"
+
+      - name: Update pause / resume state
+        env:
+          INPUT_ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          python -m qvideo \
+            --state-dir "${RUNNER_TEMP}/qvideo-state" \
+            pause-resume \
+            --action "${INPUT_ACTION}"
+
+      - name: Persist updated state to qvideo-state
+        if: success()
+        env:
+          INPUT_ACTION: ${{ inputs.action }}
+        run: |
+          python -m qvideo \
+            --state-dir "${RUNNER_TEMP}/qvideo-state" \
+            state-push \
+            --repo-dir "${GITHUB_WORKSPACE}" \
+            --message "chore(state): ${INPUT_ACTION} automation"

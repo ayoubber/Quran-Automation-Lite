@@ -1,0 +1,115 @@
+name: "02 — Generate Preview Video"
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many preview Quran videos to generate (1 to 3)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+      passage_index:
+        description: "Starting passage number in the verified catalog (0, 1, 2, ...)"
+        required: false
+        default: "0"
+        type: string
+      handle_override:
+        description: "Optional temporary handle override for this preview only"
+        required: false
+        default: ""
+        type: string
+      cta_override:
+        description: "Optional temporary Arabic CTA override for this preview only"
+        required: false
+        default: ""
+        type: string
+      duration_override:
+        description: "Optional duration override (leave 'use-saved' to use your Setup setting)"
+        required: true
+        default: "use-saved"
+        type: choice
+        options:
+          - "use-saved"
+          - "15-20s"
+          - "10-15s"
+
+concurrency:
+  group: qvideo-automation-lite-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Fontconfig
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fontconfig
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install pinned Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Restore saved settings from qvideo-state (read-only)
+        run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"
+
+      - name: Restore disposable media cache (CC0 backgrounds)
+        uses: actions/cache@v4
+        with:
+          path: .qvideo-cache/nature
+          key: qvideo-nature-${{ runner.os }}-${{ hashFiles('data/nature-library.json') }}
+
+      - name: Render and QC Quran preview video(s)
+        env:
+          INPUT_COUNT: ${{ inputs.count }}
+          INPUT_PASSAGE_INDEX: ${{ inputs.passage_index }}
+          INPUT_HANDLE: ${{ inputs.handle_override }}
+          INPUT_CTA: ${{ inputs.cta_override }}
+          INPUT_DURATION: ${{ inputs.duration_override }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ -n "${INPUT_HANDLE}" ]; then
+            EXTRA_ARGS+=(--handle "${INPUT_HANDLE}")
+          fi
+          if [ -n "${INPUT_CTA}" ]; then
+            EXTRA_ARGS+=(--cta-text "${INPUT_CTA}")
+          fi
+          if [ "${INPUT_DURATION}" != "use-saved" ]; then
+            EXTRA_ARGS+=(--duration-profile "${INPUT_DURATION}")
+          fi
+          python -m qvideo \
+            --state-dir "${RUNNER_TEMP}/qvideo-state" \
+            --cache-dir "${GITHUB_WORKSPACE}/.qvideo-cache" \
+            preview \
+            --output-dir "${RUNNER_TEMP}/previews" \
+            --count "${INPUT_COUNT}" \
+            --passage-index "${INPUT_PASSAGE_INDEX:-0}" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Upload downloadable MP4 preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-preview-video-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/previews/*.mp4
+            ${{ runner.temp }}/previews/*.png
+          retention-days: 7
+          if-no-files-found: error

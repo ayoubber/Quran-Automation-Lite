@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 330" width="1180" height="330" role="img" aria-label="Architecture Diagram">
+  <defs>
+    <marker id="arr-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .bg { fill: #FAFBF9; stroke: #E2E8F0; stroke-width: 1.5; }
+      .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.4; rx: 12; }
+      .card-hi { fill: #F2F9F5; stroke: #86BFA3; stroke-width: 1.4; rx: 12; }
+      .heading { fill: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16.5px; font-weight: 700; }
+      .title { fill: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; font-weight: 700; }
+      .sub { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12.2px; }
+      .mono { fill: #0F5132; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 600; }
+      .line { stroke: #64748B; stroke-width: 1.8; fill: none; marker-end: url(#arr-l); }
+      .dashed { stroke: #94A3B8; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; marker-end: url(#arr-l); }
+    </style>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="1178.5" height="328.5" rx="16" class="bg"/>
+  <text x="34" y="38" class="heading">System Architecture — Render Once, Upload Once, Publish Everywhere</text>
+  <text x="34" y="59" class="sub">Serverless pipeline running entirely on GitHub Actions and Buffer Free Plan (no local PC, Google Cloud, or Meta Developers app)</text>
+
+  <!-- 1. GitHub Actions -->
+  <rect x="34" y="88" width="190" height="146" class="card"/>
+  <g transform="translate(50, 104)">
+    <circle cx="16" cy="16" r="16" fill="#2088FF"/>
+    <circle cx="16" cy="16" r="10.5" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <polygon points="13.5,11.5 21,16 13.5,20.5" fill="#FFFFFF"/>
+  </g>
+  <text x="92" y="125" class="title">GitHub Actions</text>
+  <text x="50" y="156" class="sub">• Twice-daily cron schedule</text>
+  <text x="50" y="176" class="sub">• 1 secret: BUFFER_API_KEY</text>
+  <text x="50" y="196" class="sub">• Shared concurrency lock</text>
+  <text x="50" y="220" class="mono">UBUNTU FREE RUNNER</text>
+
+  <line x1="224" y1="161" x2="258" y2="161" class="line"/>
+
+  <!-- 2. FFmpeg Rendering Engine -->
+  <rect x="262" y="88" width="204" height="146" class="card-hi"/>
+  <g transform="translate(278, 104)">
+    <rect width="32" height="32" rx="7" fill="#007808"/>
+    <path d="M6 9 H15 L7 17 H17 L8 25 H26 M16 7 L25 7 L15 17 M25 16 L17 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="320" y="125" class="title">Quran Renderer</text>
+  <text x="278" y="156" class="sub">• Tanzil Uthmani 1.1 text</text>
+  <text x="278" y="176" class="sub">• Amiri Quran + 64% overlay</text>
+  <text x="278" y="196" class="sub">• CC0 nature + Al-Luhaidan</text>
+  <text x="278" y="220" class="mono">1080×1920 · 30FPS · 15-20s</text>
+
+  <line x1="466" y1="161" x2="500" y2="161" class="line"/>
+
+  <!-- 3. Quality Gate -->
+  <rect x="504" y="88" width="182" height="146" class="card"/>
+  <g transform="translate(520, 104)">
+    <path d="M16 1 L29 6 V16 C29 24 23.5 28.5 16 31 C8.5 28.5 3 24 3 16 V6 Z" fill="#0F5132"/>
+    <path d="M10.5 16.5 L14.2 20.2 L22 12.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="560" y="125" class="title">Quality Gate</text>
+  <text x="520" y="156" class="sub">• SHA-256 text &amp; audio</text>
+  <text x="520" y="176" class="sub">• Zero verse truncation</text>
+  <text x="520" y="196" class="sub">• ≥4.5:1 contrast &amp; ≥0.97</text>
+  <text x="520" y="220" class="mono">FAIL-CLOSED QC</text>
+
+  <line x1="686" y1="161" x2="720" y2="161" class="line"/>
+
+  <!-- 4. Buffer API -->
+  <rect x="724" y="88" width="196" height="146" class="card"/>
+  <g transform="translate(740, 105)">
+    <rect width="32" height="32" rx="7" fill="#161B22"/>
+    <polygon points="16,5 26,10 16,15 6,10" fill="#FFFFFF"/>
+    <polyline points="7,15.5 16,20 25,15.5" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+    <polyline points="7,21 16,25.5 25,21" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+  </g>
+  <text x="782" y="125" class="title">Buffer API</text>
+  <text x="740" y="156" class="sub">• Direct tus upload (once)</text>
+  <text x="740" y="176" class="sub">• GraphQL createPost</text>
+  <text x="740" y="196" class="sub">• Enforces 10-post cap</text>
+  <text x="740" y="220" class="mono">RECONCILED · AUTO ONLY</text>
+
+  <!-- Branches -->
+  <path d="M920 138 C942 138, 942 113, 964 113" class="line"/>
+  <line x1="920" y1="161" x2="964" y2="161" class="line"/>
+  <path d="M920 184 C942 184, 942 209, 964 209" class="line"/>
+
+  <!-- Facebook Reels -->
+  <rect x="968" y="88" width="178" height="46" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <circle cx="991" cy="111" r="12" fill="#1877F2"/>
+  <path d="M993.5 118 V111.8 H995.7 L996 109.2 H993.5 V107.7 C993.5 106.9 993.8 106.4 994.9 106.4 H996.1 V104.1 C995.8 104 994.9 104 993.9 104 C991.8 104 990.4 105.3 990.4 107.6 V109.2 H988.3 V111.8 H990.4 V118 Z" fill="#FFFFFF"/>
+  <text x="1012" y="116" class="title" font-size="13.5">Facebook Reels</text>
+
+  <!-- Instagram Reels -->
+  <rect x="968" y="138" width="178" height="46" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <rect x="979" y="149" width="24" height="24" rx="6.5" fill="#E1306C"/>
+  <rect x="983.5" y="153.5" width="15" height="15" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.7"/>
+  <circle cx="991" cy="161" r="3.4" fill="none" stroke="#FFFFFF" stroke-width="1.7"/>
+  <circle cx="995.4" cy="156.6" r="1.1" fill="#FFFFFF"/>
+  <text x="1012" y="166" class="title" font-size="13.5">Instagram Reels</text>
+
+  <!-- TikTok -->
+  <rect x="968" y="188" width="178" height="46" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <circle cx="991" cy="211" r="12" fill="#0F172A"/>
+  <path d="M993 203.5 V213.5 C993 216 991 217.6 988.7 217.6 C986.8 217.6 985.5 216.3 985.5 214.6 C985.5 212.8 987 211.5 989 211.7" fill="none" stroke="#FE2C55" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M993 205.5 C994.6 207.4 996.4 208.3 998.5 208.5" fill="none" stroke="#25F4EE" stroke-width="2.1" stroke-linecap="round"/>
+  <text x="1012" y="216" class="title" font-size="13.5">TikTok Video</text>
+
+  <!-- Durable State Strip -->
+  <rect x="34" y="258" width="886" height="48" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="52" y="287" class="sub">
+    <tspan fill="#0F172A" font-weight="700">Durable State (qvideo-state orphan branch):</tspan>
+    Survives runner resets &amp; cache expiry · Stores zero secrets or raw Buffer IDs · Prevents duplicate posts
+  </text>
+  <path d="M128 234 V256" class="dashed"/>
+  <path d="M822 234 V256" class="dashed"/>
+</svg>

@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug, Quran text/audio issue, or Buffer scheduling problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue. **Never paste your `BUFFER_API_KEY` or personal tokens below.**
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Quran Text / Audio Alignment (High Priority)
+        - Video Rendering / Typography
+        - Buffer Upload / Scheduling
+        - GitHub Actions Workflow
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly, including Surah/Ayah number or workflow name if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run workflow...
+        2. Observe summary output...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized workflow summary or error message
+      description: Remove any private handles or tokens before pasting.

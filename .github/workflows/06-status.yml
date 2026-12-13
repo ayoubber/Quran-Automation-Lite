@@ -1,0 +1,39 @@
+name: "06 — System Status"
+
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: qvideo-automation-lite-status
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install pinned Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Restore durable state branch (read-only)
+        run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"
+
+      - name: Inspect system and Buffer queue status
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          set -euo pipefail
+          python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" status

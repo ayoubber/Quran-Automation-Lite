@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Quran Automation Lite">
+  <defs>
+    <pattern id="grid-l" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#111827" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="280" rx="16" fill="#FAFBF9"/>
+  <rect width="1200" height="280" rx="16" fill="url(#grid-l)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="278.5" rx="15.25" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Left geometric mark -->
+  <g transform="translate(106, 140)">
+    <rect x="-44" y="-44" width="88" height="88" rx="18" fill="#0F5132"/>
+    <rect x="-26" y="-26" width="52" height="52" rx="6" transform="rotate(45)" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+    <polygon points="-9,-14 17,0 -9,14" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="192" y="114" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-0.8">
+    Quran Automation Lite
+  </text>
+  <text x="192" y="156" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="400">
+    Free, open-source Quran video automation for Facebook, Instagram and TikTok via GitHub Actions and Buffer.
+  </text>
+  <text x="192" y="194" fill="#0F5132" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="20" font-weight="600">
+    أتمتة إنشاء ونشر مقاطع القرآن الكريم مجاناً عبر GitHub Actions و Buffer — بدون برمجة أو خادم
+  </text>
+
+  <!-- Minimal technical spec line -->
+  <text x="192" y="232" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+    1080×1920 30fps H.264/AAC  ·  Tanzil Uthmani 1.1  ·  Amiri Quran  ·  One Secret (BUFFER_API_KEY)
+  </text>
+</svg>

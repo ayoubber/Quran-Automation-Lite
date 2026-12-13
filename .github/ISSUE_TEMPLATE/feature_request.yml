@@ -1,0 +1,18 @@
+name: Feature Request
+description: Suggest a clean, beginner-friendly improvement for Quran Automation Lite
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What problem does this solve while keeping the setup simple for beginners?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: false

@@ -1,0 +1,94 @@
+name: "03 — Activate Automation"
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type ACTIVATE in capital letters to enable automatic Buffer scheduling"
+        required: true
+        default: ""
+        type: string
+      schedule_initial_batch:
+        description: "Immediately schedule an initial batch of Quran videos in Buffer"
+        required: true
+        default: true
+        type: boolean
+      initial_max_videos:
+        description: "Maximum videos to schedule immediately upon activation (1 to 3)"
+        required: true
+        default: "3"
+        type: choice
+        options:
+          - "3"
+          - "2"
+          - "1"
+
+concurrency:
+  group: qvideo-automation-lite-state
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  activate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Fontconfig
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fontconfig
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install pinned Python dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Restore durable state branch (qvideo-state)
+        run: python -m qvideo --state-dir "${RUNNER_TEMP}/qvideo-state" state-pull --repo-dir "${GITHUB_WORKSPACE}"
+
+      - name: Restore disposable media cache (CC0 backgrounds)
+        uses: actions/cache@v4
+        with:
+          path: .qvideo-cache/nature
+          key: qvideo-nature-${{ runner.os }}-${{ hashFiles('data/nature-library.json') }}
+
+      - name: Activate automatic publishing
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          INPUT_CONFIRM: ${{ inputs.confirm }}
+          INPUT_SCHEDULE_INITIAL: ${{ inputs.schedule_initial_batch }}
+          INPUT_INITIAL_MAX: ${{ inputs.initial_max_videos }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "${INPUT_SCHEDULE_INITIAL}" != "true" ]; then
+            EXTRA_ARGS+=(--skip-initial-batch)
+          fi
+          python -m qvideo \
+            --state-dir "${RUNNER_TEMP}/qvideo-state" \
+            --cache-dir "${GITHUB_WORKSPACE}/.qvideo-cache" \
+            activate \
+            --confirm "${INPUT_CONFIRM}" \
+            --initial-max-videos "${INPUT_INITIAL_MAX}" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Persist updated durable state to qvideo-state
+        if: always()
+        run: |
+          if [ -f "${RUNNER_TEMP}/qvideo-state/state.json" ]; then
+            python -m qvideo \
+              --state-dir "${RUNNER_TEMP}/qvideo-state" \
+              state-push \
+              --repo-dir "${GITHUB_WORKSPACE}" \
+              --message "chore(state): activate automation and record initial schedule"
+          fi
